@@ -58,6 +58,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4.4.3
       - name: 'Verify Docker is available for Testcontainers'
         run: docker info
+      - name: 'Allow unprivileged ICMP sockets'
+        run: sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
       - name: 'Test with Gradle'
         run: ./gradlew test
       - name: 'Upload test results'
@@ -97,8 +99,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: Default
     env:
-      MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
-      MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
+      ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
       VERSION: ${{ github.event.release.tag_name }}
     steps:
       - name: 'Checkout repository'
