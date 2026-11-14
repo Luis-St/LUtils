@@ -19,8 +19,7 @@ val junitJupiter: String by project
 val junitPlatformLauncher: String by project
 val testcontainers: String by project
 
-val mavenUserName: String? = System.getenv("MAVEN_USERNAME")
-val mavenPassword: String? = System.getenv("MAVEN_PASSWORD")
+val artifactoryToken: String? = System.getenv("ARTIFACTORY_TOKEN")
 val projectVersion: String? = System.getenv("VERSION")?.replace("v", "", ignoreCase = true)
 
 plugins {
@@ -186,16 +185,16 @@ publishing {
 		}
 	}
 	repositories {
-		if (mavenUserName != null && mavenPassword != null) {
+		if (artifactoryToken != null) {
 			maven {
-				url = uri("https://maven.luis-st.net/libraries/")
+				url = uri("https://artifact.luis-st.net/maven/libraries/")
 				credentials {
-					username = mavenUserName
-					password = mavenPassword
+					username = "__token__"
+					password = artifactoryToken
 				}
 			}
 		} else {
-			System.err.println("No credentials provided. Publishing to maven.luis-st.net not possible.")
+			System.err.println("No credentials provided. Publishing to artifact.luis-st.net not possible.")
 		}
 	}
 }
