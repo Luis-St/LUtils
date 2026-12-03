@@ -58,6 +58,7 @@ public record LogPatternExceptionConfig(
 		Codecs.STRING.list().optionalFieldOf("excludePackages", Lists.newArrayList(), LogPatternExceptionConfig::excludePackages),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternExceptionConfig::decoration)
 	).create(LogPatternExceptionConfig::new);
+	public static final LogPatternExceptionConfig DEFAULT = new LogPatternExceptionConfig(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Lists.newArrayList(), Optional.empty());
 	
 	public LogPatternExceptionConfig {
 		Objects.requireNonNull(depth, "Depth must not be null");

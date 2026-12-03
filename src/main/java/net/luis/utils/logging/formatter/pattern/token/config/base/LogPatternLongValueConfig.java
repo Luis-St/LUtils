@@ -47,6 +47,7 @@ public record LogPatternLongValueConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternLongValueConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternLongValueConfig::decoration)
 	).create(LogPatternLongValueConfig::new);
+	public static final LogPatternLongValueConfig DEFAULT = new LogPatternLongValueConfig(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	
 	public LogPatternLongValueConfig {
 		Objects.requireNonNull(radix, "Radix must not be null");

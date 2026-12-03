@@ -18,6 +18,8 @@
 
 package net.luis.utils.logging.formatter.pattern.token;
 
+import net.luis.utils.logging.event.LogEvent;
+import net.luis.utils.logging.formatter.LogTokenFormatter;
 import net.luis.utils.logging.formatter.pattern.token.config.LogPatternTokenConfig;
 import org.jspecify.annotations.NonNull;
 
@@ -36,13 +38,14 @@ public record LogPatternToken(
 	@NonNull Optional<LogPatternTokenConfig> config
 ) {
 	
-	public LogPatternToken(@NonNull String content, @NonNull LogPatternTokenType type) {
-		this(content, type, Optional.empty());
-	}
-	
 	public LogPatternToken {
 		Objects.requireNonNull(content, "Content must not be null");
 		Objects.requireNonNull(type, "Type must not be null");
 		Objects.requireNonNull(config, "Config must not be null");
+	}
+	
+	@SuppressWarnings("unchecked")
+	public <T extends LogPatternTokenConfig> @NonNull String format(@NonNull LogEvent event) {
+		return ((LogTokenFormatter<T>) this.type.formatter()).format(event, (T) this.config.orElse(null), this.content);
 	}
 }

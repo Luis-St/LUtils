@@ -48,6 +48,7 @@ public record LogPatternMarkerConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternMarkerConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternMarkerConfig::decoration)
 	).create(LogPatternMarkerConfig::new);
+	public static final LogPatternMarkerConfig DEFAULT = new LogPatternMarkerConfig(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	static final String[] ILLEGAL_CHARS = { "\n", "\r", "\t" };
 	
 	public LogPatternMarkerConfig {

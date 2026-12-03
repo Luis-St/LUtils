@@ -75,7 +75,7 @@ public class LogTokenFormatHelper {
 			@Override
 			public @NonNull String format(@NonNull LogEvent event, @Nullable LogPatternTokenConfig config, @NonNull String plainTokenContent) {
 				if (config == null) {
-					throw new IllegalArgumentException("Unable to format log event based on the configuration, no configuration was provided"); // ToDo: better exception
+					throw new LogFormatException("Unable to format log event based on the configuration, no configuration was provided");
 				}
 				return config.format(event, plainTokenContent);
 			}

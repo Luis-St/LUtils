@@ -49,6 +49,7 @@ public record LogPatternContextItemConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternContextItemConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternContextItemConfig::decoration)
 	).create(LogPatternContextItemConfig::new);
+	public static final LogPatternContextItemConfig DEFAULT = new LogPatternContextItemConfig(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	
 	public LogPatternContextItemConfig {
 		Objects.requireNonNull(defaultValue, "Default value must not be null");

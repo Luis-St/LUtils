@@ -58,6 +58,7 @@ public record LogPatternMessageConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternMessageConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternMessageConfig::decoration)
 	).create(LogPatternMessageConfig::new);
+	public static final LogPatternMessageConfig DEFAULT = new LogPatternMessageConfig(Optional.empty(), Optional.empty(), Lists.newArrayList(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	static final String[] ILLEGAL_CHARS = { "\n", "\r", "\t" };
 	
 	public LogPatternMessageConfig {

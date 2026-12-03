@@ -20,6 +20,7 @@ package net.luis.utils.logging.formatter.pattern.token.config.core;
 
 import net.luis.utils.io.codec.*;
 import net.luis.utils.logging.event.LogEvent;
+import net.luis.utils.logging.formatter.LogFormatException;
 import net.luis.utils.logging.formatter.LogTokenFormatHelper;
 import net.luis.utils.logging.formatter.pattern.LogPatternException;
 import net.luis.utils.logging.formatter.pattern.token.config.LogPatternTokenConfig;
@@ -53,6 +54,7 @@ public record LogPatternTimestampConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternTimestampConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternTimestampConfig::decoration)
 	).create(LogPatternTimestampConfig::new);
+	public static final LogPatternTimestampConfig DEFAULT = new LogPatternTimestampConfig(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	
 	private static @NonNull Result<String> validateFormat(@NonNull String format) {
 		if (DateTimePresent.byName(format.toUpperCase()) != null) {
@@ -155,7 +157,7 @@ public record LogPatternTimestampConfig(
 			Objects.requireNonNull(timestamp, "Timestamp must not be null");
 			Objects.requireNonNull(timeZone, "Time zone must not be null");
 			if (this.formatter.isEmpty()) {
-				throw new UnsupportedOperationException("Date time present does not suport formatting");
+				throw new LogFormatException("Date time present does not suport formatting");
 			}
 			
 			return this.formatter.get().format(timestamp.atZone(timeZone));

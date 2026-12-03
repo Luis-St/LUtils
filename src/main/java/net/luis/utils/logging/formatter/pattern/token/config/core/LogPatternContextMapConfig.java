@@ -57,6 +57,7 @@ public record LogPatternContextMapConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternContextMapConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternContextMapConfig::decoration)
 	).create(LogPatternContextMapConfig::new);
+	public static final LogPatternContextMapConfig DEFAULT = new LogPatternContextMapConfig(Maps.newLinkedHashMap(), Lists.newArrayList(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	static final String[] ILLEGAL_CHARS = { "\n", "\r", "\t" };
 	
 	public LogPatternContextMapConfig {

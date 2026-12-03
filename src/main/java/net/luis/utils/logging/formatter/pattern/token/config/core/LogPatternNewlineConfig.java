@@ -40,6 +40,7 @@ public record LogPatternNewlineConfig(
 	public static final Codec<LogPatternNewlineConfig> CODEC = CodecBuilder.of(
 		Codecs.enumLowerName(LineEnding.class).optional().optionalFieldOf("style", Optional.empty(), LogPatternNewlineConfig::style)
 	).create(LogPatternNewlineConfig::new);
+	public static final LogPatternNewlineConfig DEFAULT = new LogPatternNewlineConfig(Optional.empty());
 	
 	public LogPatternNewlineConfig {
 		Objects.requireNonNull(style, "Line ending style must not be null");

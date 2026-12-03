@@ -43,6 +43,7 @@ public record LogPatternStringValueConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternStringValueConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternStringValueConfig::decoration)
 	).create(LogPatternStringValueConfig::new);
+	public static final LogPatternStringValueConfig DEFAULT = new LogPatternStringValueConfig(Optional.empty(), Optional.empty(), Optional.empty());
 	
 	public LogPatternStringValueConfig {
 		Objects.requireNonNull(casing, "Casing must not be null");

@@ -49,6 +49,7 @@ public record LogPatternLoggerNameConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternLoggerNameConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternLoggerNameConfig::decoration)
 	).create(LogPatternLoggerNameConfig::new);
+	public static final LogPatternLoggerNameConfig DEFAULT = new LogPatternLoggerNameConfig(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	
 	public LogPatternLoggerNameConfig {
 		Objects.requireNonNull(segments, "Segments must not be null");

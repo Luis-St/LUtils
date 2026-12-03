@@ -21,7 +21,6 @@ package net.luis.utils.logging.formatter;
 import net.luis.utils.logging.event.*;
 import net.luis.utils.logging.formatter.pattern.LogPattern;
 import net.luis.utils.logging.formatter.pattern.token.LogPatternToken;
-import net.luis.utils.logging.formatter.pattern.token.StandardLogPatternTokenType;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Objects;
@@ -46,11 +45,13 @@ public class LogPatternFormatter implements LogFormatter {
 		
 		StringBuilder formatted = new StringBuilder();
 		for (LogPatternToken token : this.pattern.tokens()) {
-			if (token.type() == StandardLogPatternTokenType.PLAIN_TEXT) {
-				formatted.append(token.content());
+			try {
+				formatted.append(token.format(event));
+			} catch (RuntimeException e) {
+				throw new LogFormatException(
+					"Failed to formate log event, token '" + token.content() + "' in pattern '" + this.pattern.rawPattern() + "' threw an exception during formatting", e
+				);
 			}
-			
-			// LogEvent, LogPatternToken(content, type, config)
 		}
 		return new FormattedLogEventRecord(event, formatted.toString());
 	}

@@ -50,6 +50,7 @@ public record LogPatternLevelConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternLevelConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternLevelConfig::decoration)
 	).create(LogPatternLevelConfig::new);
+	public static final LogPatternLevelConfig DEFAULT = new LogPatternLevelConfig(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	
 	public LogPatternLevelConfig {
 		Objects.requireNonNull(length, "Length must not be null");

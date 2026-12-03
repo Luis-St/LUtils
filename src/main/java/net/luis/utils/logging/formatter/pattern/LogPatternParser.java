@@ -87,7 +87,7 @@ public class LogPatternParser {
 		}
 		
 		char lower = Character.toLowerCase(c);
-		return (lower < 'a' || lower > 'z') && (lower < '0' || lower > '9') && lower != '_' &&  lower != ':';
+		return (lower < 'a' || lower > 'z') && (lower < '0' || lower > '9') && lower != '_' && lower != ':';
 	}
 	
 	private static @NonNull Map<String, Object> nestConfigItems(@NonNull Map<String, Object> configItems) {
@@ -193,67 +193,68 @@ public class LogPatternParser {
 		}
 		
 		List<LogPatternToken> tokens = Lists.newArrayList();
-		QuotedStringReader reader = new QuotedStringReader(pattern, null, StringQuoting.NONE);
-		while (reader.canRead()) {
-			String str = reader.readUntil(TOKEN_START_CHAR);
-			if (!str.isEmpty()) {
-				tokens.add(new LogPatternToken(str, StandardLogPatternTokenType.PLAIN_TEXT));
-			}
-			if (!reader.canRead()) {
-				return new LogPattern(pattern, tokens);
-			}
-			
-			StringPosition tokenPosition = reader.getPosition();
-			reader.skip();
-			
-			if (reader.peek() == TOKEN_START_CHAR) {
-				reader.skip();
-				tokens.add(new LogPatternToken("$", StandardLogPatternTokenType.PLAIN_TEXT));
-				continue;
-			}
-			
-			String tokenIdentifier = reader.readUntil(LogPatternParser::isTokenIdentifierEndChar);
-			LogPatternTokenType tokenType = this.parseTokenType(tokenIdentifier);
-			if (tokenType == null) {
-				throw new LogPatternException("Unknown token identifier '" + tokenIdentifier + "' at " + tokenPosition);
-			}
-			
-			if (!reader.canRead() || reader.peek() != '{') {
-				if (tokenType.requiresConfiguration()) {
-					throw new LogPatternException("Token '" + tokenIdentifier + "' at " + tokenPosition + " requires configuration, but none was provided");
+		try (QuotedStringReader reader = new QuotedStringReader(pattern, null, StringQuoting.NONE)) {
+			while (reader.canRead()) {
+				String str = reader.readUntil(TOKEN_START_CHAR);
+				if (!str.isEmpty()) {
+					tokens.add(new LogPatternToken(str, StandardLogPatternTokenType.PLAIN_TEXT, Optional.empty()));
+				}
+				if (!reader.canRead()) {
+					return new LogPattern(pattern, tokens);
 				}
 				
-				tokens.add(new LogPatternToken(tokenIdentifier, tokenType));
-				continue;
-			}
-			
-			StringPosition configPosition = reader.getPosition();
-			Optional<Codec<? extends LogPatternTokenConfig>> codec = tokenType.codec();
-			if (!tokenType.supportsConfiguration()) {
-				throw new LogPatternException("Token '" + tokenIdentifier + "' at " + configPosition + " does not support configuration, but configuration was provided");
-			}
-			if (codec.isEmpty()) {
-				throw new LogPatternException("Token '" + tokenIdentifier + "' at " + configPosition + " does not need a configuration, but configuration was provided");
-			}
-			
-			int start = reader.getIndex();
-			try (ScopedStringReader scopedReader = reader.createSubReader(s -> new ScopedStringReader(s, ScopedStringReader.DuplicationStrategy.THROW))) {
-				Map<String, Object> configItems = nestConfigItems(scopedReader.readMap(StringReader::readRemaining, CONFIG_VALUE_PARSER));
-				LogPatternTokenConfig config = codec.get().decode(JavaTypeProvider.DEFAULT, configItems);
-				validateConfigKeys(codec.get(), config, configItems);
-				tokens.add(new LogPatternToken("$" + tokenIdentifier + scopedReader.getString().substring(start, scopedReader.getIndex()), tokenType, Optional.of(config)));
-			} catch (Exception e) {
-				if (e instanceof LogPatternException ex) {
-					throw ex;
+				StringPosition tokenPosition = reader.getPosition();
+				reader.skip();
+				
+				if (reader.peek() == TOKEN_START_CHAR) {
+					reader.skip();
+					tokens.add(new LogPatternToken("$", StandardLogPatternTokenType.PLAIN_TEXT, Optional.empty()));
+					continue;
 				}
-				throw new LogPatternException("Failed to parse config for token '" + tokenIdentifier + "' at " + configPosition + " skipping token", e);
+				
+				String tokenIdentifier = reader.readUntil(LogPatternParser::isTokenIdentifierEndChar);
+				LogPatternTokenType tokenType = this.parseTokenType(tokenIdentifier);
+				if (tokenType == null) {
+					throw new LogPatternException("Unknown token identifier '" + tokenIdentifier + "' at " + tokenPosition);
+				}
+				
+				if (!reader.canRead() || reader.peek() != '{') {
+					if (tokenType.requiresConfiguration()) {
+						throw new LogPatternException("Token '" + tokenIdentifier + "' at " + tokenPosition + " requires configuration, but none was provided");
+					}
+					
+					tokens.add(new LogPatternToken(tokenIdentifier, tokenType, tokenType.defaultConfig()));
+					continue;
+				}
+				
+				StringPosition configPosition = reader.getPosition();
+				Optional<Codec<? extends LogPatternTokenConfig>> codec = tokenType.codec();
+				if (!tokenType.supportsConfiguration()) {
+					throw new LogPatternException("Token '" + tokenIdentifier + "' at " + configPosition + " does not support configuration, but configuration was provided");
+				}
+				if (codec.isEmpty()) {
+					throw new LogPatternException("Token '" + tokenIdentifier + "' at " + configPosition + " does not need a configuration, but configuration was provided");
+				}
+				
+				int start = reader.getIndex();
+				try (ScopedStringReader scopedReader = reader.createSubReader(s -> new ScopedStringReader(s, ScopedStringReader.DuplicationStrategy.THROW))) {
+					Map<String, Object> configItems = nestConfigItems(scopedReader.readMap(StringReader::readRemaining, CONFIG_VALUE_PARSER));
+					LogPatternTokenConfig config = codec.get().decode(JavaTypeProvider.DEFAULT, configItems);
+					validateConfigKeys(codec.get(), config, configItems);
+					tokens.add(new LogPatternToken("$" + tokenIdentifier + scopedReader.getString().substring(start, scopedReader.getIndex()), tokenType, Optional.of(config)));
+				} catch (Exception e) {
+					if (e instanceof LogPatternException ex) {
+						throw ex;
+					}
+					throw new LogPatternException("Failed to parse config for token '" + tokenIdentifier + "' at " + configPosition + " skipping token", e);
+				}
 			}
 		}
 		return new LogPattern(pattern, tokens);
 	}
 	
 	private @Nullable LogPatternTokenType parseTokenType(@NonNull String tokenIdentifier) {
-		Objects.requireNonNull(tokenIdentifier,  "Token identifier must not be null");
+		Objects.requireNonNull(tokenIdentifier, "Token identifier must not be null");
 		
 		for (LogPatternTokenType tokenType : this.tokenTypes) {
 			if (tokenType.isIdentifier(tokenIdentifier)) {

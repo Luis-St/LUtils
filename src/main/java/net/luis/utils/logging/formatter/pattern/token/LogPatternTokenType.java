@@ -54,5 +54,7 @@ public interface LogPatternTokenType {
 	
 	@NonNull Optional<Codec<? extends LogPatternTokenConfig>> codec();
 	
+	@NonNull Optional<LogPatternTokenConfig> defaultConfig();
+	
 	@NonNull LogTokenFormatter<? extends LogPatternTokenConfig> formatter();
 }

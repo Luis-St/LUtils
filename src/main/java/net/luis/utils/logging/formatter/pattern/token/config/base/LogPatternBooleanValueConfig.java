@@ -48,6 +48,7 @@ public record LogPatternBooleanValueConfig(
 		LogPatternPaddingConfig.CODEC.optional().optionalFieldOf("padding", Optional.empty(), LogPatternBooleanValueConfig::padding),
 		LogPatternDecorationConfig.CODEC.optional().optionalFieldOf("decoration", Optional.empty(), LogPatternBooleanValueConfig::decoration)
 	).create(LogPatternBooleanValueConfig::new);
+	public static final LogPatternBooleanValueConfig DEFAULT = new LogPatternBooleanValueConfig(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	
 	public LogPatternBooleanValueConfig {
 		Objects.requireNonNull(trueValue, "True value must not be null");
