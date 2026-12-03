@@ -18,13 +18,52 @@
 
 package net.luis.utils.logging.marker;
 
+import com.google.common.collect.Lists;
+import org.jspecify.annotations.NonNull;
+
+import java.util.*;
+
 /**
  *
  * @author Luis-St
  *
  */
 
+@FunctionalInterface
 public interface LogMarker {
 	
-	static final LogMarker EMPTY = new LogMarker() {};
+	static final LogMarker EMPTY = new LogMarker() {
+		@Override
+		public @NonNull String name() {
+			return "";
+		}
+	};
+	
+	static @NonNull LogMarker create(@NonNull String name) {
+		return new NamedLogMarker(name);
+	}
+	
+	@NonNull String name();
+	
+	default @NonNull String name(@NonNull Optional<String> separator) {
+		Objects.requireNonNull(separator, "Separator must not be null");
+		return this.name();
+	}
+	
+	default @NonNull LogMarker createChildMarker(@NonNull String name) {
+		Objects.requireNonNull(name, "Name must not be null");
+		if (this == EMPTY) {
+			return EMPTY;
+		}
+		
+		return switch (this) {
+			case NamedLogMarker named -> new NamedHierarchyLogMarker(Lists.newArrayList(named.name(), name), Optional.empty());
+			case NamedHierarchyLogMarker hierarchy -> {
+				List<String> nameSegments = Lists.newArrayList(hierarchy.nameSegments());
+				nameSegments.add(name);
+				yield new NamedHierarchyLogMarker(nameSegments, hierarchy.separator());
+			}
+			default -> throw new UnknownLogMarkerTypeException("Log marker type " + this.getClass().getSimpleName() + " is not supported by the default implementation");
+		};
+	}
 }
