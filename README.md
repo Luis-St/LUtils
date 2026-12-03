@@ -25,7 +25,7 @@ If you are using Gradle, add the following lines to your `build.gradle` file:
 ```groovy
 repositories {
 	maven {
-		url "https://maven.luis-st.net/libraries/"
+		url "https://artifact.luis-st.net/maven/libraries/"
 	}
 }
 
@@ -43,7 +43,7 @@ If you are using Maven, add the following lines to your `pom.xml` file:
 	<repositories>
 		<repository>
 			<id>luis-st</id>
-			<url>https://maven.luis-st.net/libraries/</url>
+			<url>https://artifact.luis-st.net/maven/libraries/</url>
 		</repository>
 		<!-- Other repositories here -->
 	</repositories>
