@@ -39,13 +39,10 @@ import java.util.*;
 
 public enum StandardLogPatternTokenType implements LogPatternTokenType {
 	
-	// ToDo:
-	//  - Implement Marker first -> implement Marker format helper
-	
 	PLAIN_TEXT("PlainText", Set.of(), (_, _, content) -> content),
 	LOGGER_NAME("LoggerName", Set.of("logger", "name", "loggerName", "ln"), LogPatternLoggerNameConfig.CODEC, LogPatternLoggerNameConfig.DEFAULT, LogTokenFormatHelper.configBased()),
 	LEVEL("Level", Set.of("level", "lvl", "l"), LogPatternLevelConfig.CODEC, LogPatternLevelConfig.DEFAULT, LogTokenFormatHelper.configBased()),
-	MARKER("Marker", Set.of("marker", "mk"), LogPatternMarkerConfig.CODEC, LogPatternMarkerConfig.DEFAULT, null),
+	MARKER("Marker", Set.of("marker", "mk"), LogPatternMarkerConfig.CODEC, LogPatternMarkerConfig.DEFAULT, LogTokenFormatHelper.configBased()),
 	THREAD_NAME("ThreadName", Set.of("threadName", "tn"), LogPatternStringValueConfig.CODEC, LogPatternStringValueConfig.DEFAULT, LogTokenFormatHelper.stringValue(event -> event.threadInfo().name(), "")),
 	THREAD_ID("ThreadId", Set.of("threadId", "ti"), LogPatternLongValueConfig.CODEC, LogPatternLongValueConfig.DEFAULT, LogTokenFormatHelper.longValue(event -> event.threadInfo().id())),
 	THREAD_GROUP("ThreadGroup", Set.of("threadGroup", "tg"), LogPatternStringValueConfig.CODEC, LogPatternStringValueConfig.DEFAULT, LogTokenFormatHelper.stringValue(event -> event.threadInfo().group(), "DefaultThreadGroup")),

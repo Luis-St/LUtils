@@ -21,6 +21,8 @@ package net.luis.utils.logging;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
+
 /**
  *
  * @author Luis-St
@@ -39,4 +41,13 @@ public record ThreadInfo(
 ) {
 	
 	public ThreadInfo {}
+	
+	public static @NonNull ThreadInfo current() {
+		return from(Thread.currentThread());
+	}
+	
+	public static @NonNull ThreadInfo from(@NonNull Thread thread) {
+		Objects.requireNonNull(thread, "Thread must not be null");
+		return new ThreadInfo(thread.getName(), thread.threadId(), thread.getThreadGroup().getName(), thread.getPriority(), thread.isVirtual(), thread.isDaemon(), thread.getState().name());
+	}
 }

@@ -18,6 +18,9 @@
 
 package net.luis.utils.logging.formatter.pattern;
 
+import net.luis.utils.logging.event.*;
+import net.luis.utils.logging.formatter.LogFormatException;
+import net.luis.utils.logging.formatter.LogFormatter;
 import net.luis.utils.logging.formatter.pattern.token.*;
 import org.jspecify.annotations.NonNull;
 
@@ -29,7 +32,7 @@ import java.util.*;
  *
  */
 
-public record LogPattern(@NonNull String rawPattern, @NonNull List<LogPatternToken> tokens) {
+public record LogPattern(@NonNull String rawPattern, @NonNull List<LogPatternToken> tokens) implements LogFormatter {
 	
 	private static final LogPatternParser DEFAULT_PARSER = new LogPatternParser(Set.of(StandardLogPatternTokenType.values()));
 	
@@ -44,5 +47,22 @@ public record LogPattern(@NonNull String rawPattern, @NonNull List<LogPatternTok
 	
 	public static @NonNull LogPattern parse(@NonNull Set<LogPatternTokenType> tokenTypes, @NonNull String rawPattern) {
 		return new LogPatternParser(Objects.requireNonNull(tokenTypes, "Token types must not be null")).parse(rawPattern);
+	}
+	
+	@Override
+	public @NonNull FormattedLogEvent format(@NonNull LogEvent event) {
+		Objects.requireNonNull(event, "Log event must not be null");
+		
+		StringBuilder formatted = new StringBuilder();
+		for (LogPatternToken token : this.tokens()) {
+			try {
+				formatted.append(token.format(event));
+			} catch (RuntimeException e) {
+				throw new LogFormatException(
+					"Failed to formate log event, token '" + token.content() + "' in pattern '" + this.rawPattern() + "' threw an exception during formatting", e
+				);
+			}
+		}
+		return new FormattedLogEventRecord(event, formatted.toString());
 	}
 }
