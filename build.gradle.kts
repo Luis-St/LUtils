@@ -26,7 +26,7 @@ val projectVersion: String? = System.getenv("VERSION")?.replace("v", "", ignoreC
 plugins {
 	id("java")
 	id("maven-publish")
-	id("net.luis.lm") version "1.1.0"
+	id("net.luis.lm") version "1.2.1"
 	id("one.epicsoft.depcheck") version "0.6.1"
 }
 
@@ -34,11 +34,10 @@ repositories {
 	mavenCentral()
 }
 
-// Fails the build on any newer stable version of a library, a plugin or the Gradle wrapper
 depsUpdate {
 	failOnUpdates = true
-	// net.luis.lm is not on Maven Central, so deps.dev does not know it
 	mavenRepositories = listOf("https://artifact.luis-st.net/maven/plugins/")
+	maxVersion = mapOf("com.microsoft.sqlserver:mssql-jdbc" to "13")
 }
 
 dependencies {
